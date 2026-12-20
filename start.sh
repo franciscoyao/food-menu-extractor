@@ -4,13 +4,16 @@
 set -e
 cd "$(dirname "$0")"
 
-# Find python3 or python
-if command -v python3 &>/dev/null; then
+# Prefer the Python that has playwright installed
+FRAMEWORK_PY="/Library/Frameworks/Python.framework/Versions/3.14/bin/python3"
+if [ -x "$FRAMEWORK_PY" ] && "$FRAMEWORK_PY" -c "import playwright" 2>/dev/null; then
+    PY="$FRAMEWORK_PY"
+elif command -v python3 &>/dev/null && python3 -c "import playwright" 2>/dev/null; then
     PY=python3
-elif command -v python &>/dev/null; then
+elif command -v python &>/dev/null && python -c "import playwright" 2>/dev/null; then
     PY=python
 else
-    echo "ERROR: Python not found. Install Python 3.9+ from https://www.python.org/"
+    echo "ERROR: Playwright not found. Run: bash setup.sh"
     exit 1
 fi
 
